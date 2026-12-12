@@ -4,6 +4,15 @@ import { basePath } from "@/utils/basePath";
 
 const PROJECTS = [
   {
+    src: "https://placehold.co/800x500/0b1a0f/facc15/png?text=Gasy+Mind+%E2%80%94+RH+IA&font=inter",
+    title: "Gasy Mind — Plateforme RH IA",
+    description:
+      "SaaS RH multi-tenant avec 5 modules IA : recrutement, conseil, analyse, base documentaire, actions web. Stack Next.js 16 + Flask + PostgreSQL + Redis + MinIO. Phase 0 livrée.",
+    tag: "SaaS · IA",
+    year: "2026",
+    link: "https://github.com/GloFlav",
+  },
+  {
     src: `${basePath}/apiqa-cover.png`,
     title: "APIQA — refonte de site créatif",
     description:

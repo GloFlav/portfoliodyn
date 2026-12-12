@@ -16,6 +16,10 @@ const nextConfig = {
         hostname: "raw.githubusercontent.com",
         pathname: "/GloFlav/**",
       },
+      {
+        protocol: "https",
+        hostname: "placehold.co",
+      },
     ],
   },
 };
