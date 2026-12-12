@@ -9,10 +9,8 @@ import {
 } from "@/utils/motion";
 import Image from "next/image";
 import { COLLAB_URL } from "@/constants";
+import { basePath } from "@/utils/basePath";
 
-// CV local — sert le PDF depuis /public via basePath en prod
-const basePath =
-  process.env.NODE_ENV === "production" ? "/portfoliodyn" : "";
 const CV_LINK = `${basePath}/CV_Flavien.pdf`;
 const CLI_PORTFOLIO = "https://gloriaflavien.netlify.app";
 
