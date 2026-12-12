@@ -133,6 +133,12 @@ const HeroContent = () => {
           height={700}
           priority
           className="h-auto w-full max-w-[440px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
+            maskImage:
+              "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
+          }}
         />
       </motion.div>
     </motion.div>
