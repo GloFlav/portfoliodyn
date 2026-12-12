@@ -1,15 +1,58 @@
 "use client";
 
-import Image from "next/image";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
 import { basePath } from "@/utils/basePath";
+
+function PortraitMesh({
+  scrollY,
+  mouse,
+}: {
+  scrollY: { current: number };
+  mouse: { current: { x: number; y: number } };
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const texture = useLoader(THREE.TextureLoader, `${basePath}/flavien-portrait.png`);
+
+  useEffect(() => {
+    if (texture) {
+      texture.anisotropy = 16;
+      texture.colorSpace = THREE.SRGBColorSpace;
+    }
+  }, [texture]);
+
+  useFrame((_, delta) => {
+    if (!meshRef.current) return;
+    const targetRotY = -scrollY.current * 0.8 + mouse.current.x * 0.3;
+    const targetRotX = -mouse.current.y * 0.15;
+    meshRef.current.rotation.y += (targetRotY - meshRef.current.rotation.y) * 0.08;
+    meshRef.current.rotation.x += (targetRotX - meshRef.current.rotation.x) * 0.08;
+    meshRef.current.position.y += (mouse.current.y * 0.08 - meshRef.current.position.y) * 0.05;
+  });
+
+  return (
+    <mesh ref={meshRef}>
+      <planeGeometry args={[2.3, 3.2, 1, 1]} />
+      <meshBasicMaterial
+        map={texture}
+        transparent
+        side={THREE.DoubleSide}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
 
 export default function Portrait3D() {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [rotateY, setRotateY] = useState(0);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const scrollY = useRef(0);
+  const mouse = useRef({ x: 0, y: 0 });
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
@@ -19,8 +62,7 @@ export default function Portrait3D() {
       const vh = window.innerHeight;
       const center = rect.top + rect.height / 2;
       const distanceFromCenter = center - vh / 2;
-      const normalized = Math.max(-1, Math.min(1, distanceFromCenter / vh));
-      setRotateY(-normalized * 28);
+      scrollY.current = Math.max(-1.2, Math.min(1.2, distanceFromCenter / vh));
     };
 
     const onMove = (e: PointerEvent) => {
@@ -28,7 +70,8 @@ export default function Portrait3D() {
       const rect = wrapRef.current.getBoundingClientRect();
       const x = (e.clientX - rect.left - rect.width / 2) / rect.width;
       const y = (e.clientY - rect.top - rect.height / 2) / rect.height;
-      setTilt({ x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) });
+      mouse.current.x = Math.max(-1, Math.min(1, x * 2));
+      mouse.current.y = Math.max(-1, Math.min(1, y * 2));
     };
 
     onScroll();
@@ -40,38 +83,27 @@ export default function Portrait3D() {
     };
   }, []);
 
-  const finalRotateY = rotateY + tilt.x * 12;
-  const finalRotateX = -tilt.y * 8;
-  const finalTranslateZ = Math.abs(rotateY) > 10 ? -30 : 0;
-
   return (
     <div
       ref={wrapRef}
-      className="relative flex w-full justify-center"
-      style={{ perspective: "1400px" }}
+      className="relative mx-auto aspect-[440/620] w-full max-w-[440px]"
+      style={{
+        WebkitMaskImage:
+          "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
+        maskImage:
+          "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
+      }}
     >
-      <div
-        className="will-change-transform transition-transform duration-200 ease-out"
-        style={{
-          transform: `rotateY(${finalRotateY}deg) rotateX(${finalRotateX}deg) translateZ(${finalTranslateZ}px)`,
-          transformStyle: "preserve-3d",
-        }}
-      >
-        <Image
-          src={`${basePath}/flavien-portrait.png`}
-          alt="Flavien portrait"
-          width={500}
-          height={700}
-          priority
-          className="h-auto w-full max-w-[440px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
-            maskImage:
-              "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
-          }}
-        />
-      </div>
+      {mounted && (
+        <Canvas
+          camera={{ position: [0, 0, 3.6], fov: 45 }}
+          gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
+          dpr={[1, 2]}
+          className="!absolute inset-0"
+        >
+          <PortraitMesh scrollY={scrollY} mouse={mouse} />
+        </Canvas>
+      )}
     </div>
   );
 }
