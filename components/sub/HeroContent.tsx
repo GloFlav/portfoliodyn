@@ -10,6 +10,7 @@ import {
 import Image from "next/image";
 import { COLLAB_URL } from "@/constants";
 import { basePath } from "@/utils/basePath";
+import Portrait3D from "./Portrait3D";
 
 const CV_LINK = `${basePath}/CV_Flavien.pdf`;
 const CLI_PORTFOLIO = "https://gloriaflavien.netlify.app";
@@ -118,7 +119,7 @@ const HeroContent = () => {
         </motion.div>
       </div>
 
-      {/* Right column — portrait */}
+      {/* Right column — portrait avec rotation 3D au scroll */}
       <motion.div
         variants={slideInFromRight(0.5)}
         className="relative flex w-full justify-center md:w-2/5"
@@ -126,20 +127,7 @@ const HeroContent = () => {
         <div className="pointer-events-none absolute inset-0 -z-10 blur-3xl">
           <div className="mx-auto h-[380px] w-[380px] rounded-full bg-yellow-500/20" />
         </div>
-        <Image
-          src={`${basePath}/flavien-portrait.png`}
-          alt="Flavien portrait"
-          width={500}
-          height={700}
-          priority
-          className="h-auto w-full max-w-[440px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
-            maskImage:
-              "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
-          }}
-        />
+        <Portrait3D />
       </motion.div>
     </motion.div>
   );
