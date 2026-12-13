@@ -1,7 +1,9 @@
 "use client";
 
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef } from "react";
+import Image from "next/image";
+import WebGLEffect from "./WebGLEffect";
 import * as THREE from "three";
 import { basePath } from "@/utils/basePath";
 
@@ -22,7 +24,7 @@ function PortraitMesh({
     }
   }, [texture]);
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (!meshRef.current) return;
     const targetRotY = -scrollY.current * 0.8 + mouse.current.x * 0.3;
     const targetRotX = -mouse.current.y * 0.15;
@@ -48,11 +50,8 @@ export default function Portrait3D() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollY = useRef(0);
   const mouse = useRef({ x: 0, y: 0 });
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
@@ -83,6 +82,16 @@ export default function Portrait3D() {
     };
   }, []);
 
+  const fallback = (
+    <Image
+      src={`${basePath}/flavien-portrait.png`}
+      alt="Portrait de Flavien"
+      fill
+      sizes="(max-width: 480px) 100vw, 440px"
+      className="object-contain"
+    />
+  );
+
   return (
     <div
       ref={wrapRef}
@@ -94,16 +103,18 @@ export default function Portrait3D() {
           "linear-gradient(to bottom, black 55%, black 72%, transparent 100%)",
       }}
     >
-      {mounted && (
+      <WebGLEffect fallback={fallback}>
         <Canvas
           camera={{ position: [0, 0, 3.6], fov: 45 }}
           gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
           dpr={[1, 2]}
           className="!absolute inset-0"
         >
-          <PortraitMesh scrollY={scrollY} mouse={mouse} />
+          <Suspense fallback={null}>
+            <PortraitMesh scrollY={scrollY} mouse={mouse} />
+          </Suspense>
         </Canvas>
-      )}
+      </WebGLEffect>
     </div>
   );
 }

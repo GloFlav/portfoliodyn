@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, Suspense } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import WebGLEffect from "../sub/WebGLEffect";
 import { Points, PointMaterial, Preload } from "@react-three/drei";
 // @ts-ignore
 import * as random from "maath/random/dist/maath-random.esm";
@@ -44,11 +45,13 @@ const StarsCanvas = () => (
     // intercepte TOUS les clics et bloque la sélection de texte de la page.
     // z-[-1] pour rester derrière tout le contenu (nav z-50, sections default).
     <div className="w-full h-auto fixed inset-0 z-[-1] pointer-events-none">
-        <Canvas camera={{position: [0, 0, 1]}}>
-        <Suspense fallback={null}>
-            <StarBackground />
-        </Suspense>
-        </Canvas>
+        <WebGLEffect>
+          <Canvas camera={{ position: [0, 0, 1] }}>
+            <Suspense fallback={null}>
+              <StarBackground />
+            </Suspense>
+          </Canvas>
+        </WebGLEffect>
     </div>
 )
 
